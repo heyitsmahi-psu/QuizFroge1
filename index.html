@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizForge — STEM105 Midterm Project</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ─── DARK MODE TOGGLE ─────────────────────────── -->
+  <button id="theme-toggle" aria-label="Toggle dark mode">
+    <span id="theme-icon">🌙</span>
+  </button>
+
+  <!-- ─── MAIN APP CONTAINER ───────────────────────── -->
+  <div class="app">
+
+    <!-- ══════════════════════════════════════════════
+         SCREEN 1: START SCREEN
+    ══════════════════════════════════════════════ -->
+    <section id="start-screen" class="screen active">
+      <div class="brand">
+        <div class="logo-badge">Q</div>
+        <h1 class="brand-name">Quiz<span class="accent">Forge</span></h1>
+      </div>
+      <p class="tagline">Test your programming knowledge.<br/>10 questions. Are you ready?</p>
+
+      <div class="start-meta">
+        <div class="meta-chip">⏱ 20 sec / question</div>
+        <div class="meta-chip">🎯 10 questions</div>
+        <div class="meta-chip">🔀 Randomized</div>
+      </div>
+
+      <button id="start-btn" class="btn btn-primary">
+        <span>Start Quiz</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <p class="footer-credit">STEM105 Midterm · Built with HTML, CSS &amp; JS</p>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SCREEN 2: QUIZ SCREEN
+    ══════════════════════════════════════════════ -->
+    <section id="quiz-screen" class="screen">
+
+      <!-- Top bar: progress text + timer -->
+      <div class="quiz-topbar">
+        <span id="progress-text">Question 1 of 10</span>
+        <div id="timer-wrap">
+          <svg class="timer-ring" viewBox="0 0 36 36">
+            <circle class="timer-bg"  cx="18" cy="18" r="15"/>
+            <circle id="timer-circle" cx="18" cy="18" r="15"/>
+          </svg>
+          <span id="timer-count">20</span>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-bar-track">
+        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+      </div>
+
+      <!-- Score pill -->
+      <div class="score-pill">Score: <span id="live-score">0</span></div>
+
+      <!-- Question card -->
+      <div class="question-card">
+        <p id="question-text" class="question-text">Loading question…</p>
+
+        <!-- Answer buttons -->
+        <div id="answers-grid" class="answers-grid">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Feedback message -->
+        <div id="feedback" class="feedback hidden">
+          <span id="feedback-icon"></span>
+          <span id="feedback-text"></span>
+        </div>
+      </div>
+
+      <!-- Next button -->
+      <button id="next-btn" class="btn btn-primary hidden">
+        Next Question
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SCREEN 3: RESULTS SCREEN
+    ══════════════════════════════════════════════ -->
+    <section id="results-screen" class="screen">
+      <div id="result-emoji" class="result-emoji">🏆</div>
+      <h2 id="result-title" class="result-title">Quiz Complete!</h2>
+      <p id="result-subtitle" class="result-subtitle">Here's how you did:</p>
+
+      <div class="score-display">
+        <span id="final-score">0</span>
+        <span class="score-out-of">/ 10</span>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-correct">0</span>
+          <span class="stat-label">Correct</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-wrong">0</span>
+          <span class="stat-label">Wrong</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-pct">0%</span>
+          <span class="stat-label">Score</span>
+        </div>
+      </div>
+
+      <p id="result-message" class="result-message"></p>
+
+      <button id="restart-btn" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.55"/></svg>
+        Restart Quiz
+      </button>
+    </section>
+
+  </div><!-- /.app -->
+
+  <!-- Link JavaScript (defer = runs after HTML loads) -->
+  <script src="script.js"></script>
+</body>
+</html>

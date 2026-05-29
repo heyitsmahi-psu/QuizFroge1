@@ -1,0 +1,596 @@
+/* ============================================================
+   QuizForge — style.css
+   STEM105 Midterm Project
+   
+   TABLE OF CONTENTS:
+   1. CSS Variables (color palette, fonts, sizes)
+   2. Reset & Base Styles
+   3. Theme Toggle Button
+   4. App Layout
+   5. Screen System (show/hide screens)
+   6. Start Screen
+   7. Quiz Screen (topbar, progress bar, cards, answers)
+   8. Results Screen
+   9. Shared Components (buttons, chips, feedback)
+   10. Animations & Keyframes
+   11. Responsive / Mobile Styles
+   ============================================================ */
+
+
+/* ────────────────────────────────────────────────────────────
+   1. CSS VARIABLES — central place to change colors/fonts
+   Light mode values are the defaults.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* Colors */
+  --bg:          #f5f3ef;        /* warm off-white background */
+  --surface:     #ffffff;        /* card surface */
+  --surface-2:   #edeae4;        /* subtle panels */
+  --text:        #1a1714;        /* primary text */
+  --text-muted:  #7a736a;        /* secondary text */
+  --accent:      #e8500a;        /* orange accent (brand color) */
+  --accent-dark: #c44008;        /* darker orange for hover */
+  --accent-glow: rgba(232,80,10,.18);
+  --correct:     #1a9e5c;        /* green for correct answers */
+  --wrong:       #d63031;        /* red for wrong answers */
+  --border:      rgba(0,0,0,.09);
+
+  /* Fonts */
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* Sizing */
+  --radius-sm:  8px;
+  --radius-md:  16px;
+  --radius-lg:  24px;
+  --shadow:     0 4px 24px rgba(0,0,0,.08);
+  --shadow-lg:  0 12px 48px rgba(0,0,0,.12);
+
+  /* Timer ring circumference = 2 * π * r = 2 * 3.14159 * 15 ≈ 94.25 */
+  --ring-c: 94.25;
+}
+
+/* Dark mode: override only the color variables */
+body.dark {
+  --bg:         #111010;
+  --surface:    #1c1b1a;
+  --surface-2:  #262422;
+  --text:       #f0ece6;
+  --text-muted: #837c74;
+  --border:     rgba(255,255,255,.07);
+  --shadow:     0 4px 24px rgba(0,0,0,.4);
+  --shadow-lg:  0 12px 48px rgba(0,0,0,.5);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   2. RESET & BASE STYLES
+   Remove browser defaults so we control everything
+   ──────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;  /* padding doesn't expand element width */
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: background-color .3s, color .3s; /* smooth theme switch */
+
+  /* Subtle dot-grid texture on the background */
+  background-image: radial-gradient(circle, var(--text-muted) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
+  opacity-pattern: .04; /* not a real property — handled below */
+}
+
+/* Layer a solid color on top of the dot texture so it's subtle */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  opacity: .88;
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   3. THEME TOGGLE BUTTON (fixed top-right corner)
+   ──────────────────────────────────────────────────────────── */
+#theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .2s, background .3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#theme-toggle:hover { transform: scale(1.12) rotate(15deg); }
+
+
+/* ────────────────────────────────────────────────────────────
+   4. APP LAYOUT — centered card wrapper
+   ──────────────────────────────────────────────────────────── */
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   5. SCREEN SYSTEM
+   All screens exist in the HTML; we show/hide with .active
+   ──────────────────────────────────────────────────────────── */
+.screen {
+  display: none;           /* hidden by default */
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  animation: fadeSlideUp .45s ease forwards;
+}
+
+/* JavaScript adds .active to make a screen visible */
+.screen.active {
+  display: flex;
+}
+
+/* Utility: hidden class used by JS */
+.hidden { display: none !important; }
+
+
+/* ────────────────────────────────────────────────────────────
+   6. START SCREEN
+   ──────────────────────────────────────────────────────────── */
+
+/* Brand section: logo badge + name */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.logo-badge {
+  width: 56px;
+  height: 56px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px var(--accent-glow);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -1px;
+}
+
+/* The orange part of "QuizForge" */
+.brand-name .accent { color: var(--accent); }
+
+.tagline {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Row of info chips below tagline */
+.start-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.meta-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.footer-credit {
+  font-size: .78rem;
+  color: var(--text-muted);
+  opacity: .7;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   7. QUIZ SCREEN
+   ──────────────────────────────────────────────────────────── */
+
+/* Top bar: "Question X of 10" on the left, timer on the right */
+.quiz-topbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#progress-text {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+/* SVG circular timer */
+#timer-wrap {
+  position: relative;
+  width: 46px;
+  height: 46px;
+}
+
+.timer-ring {
+  width: 46px;
+  height: 46px;
+  transform: rotate(-90deg); /* start from top */
+}
+
+.timer-bg {
+  fill: none;
+  stroke: var(--surface-2);
+  stroke-width: 3;
+}
+
+#timer-circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-c);
+  stroke-dashoffset: 0;           /* JS animates this */
+  transition: stroke-dashoffset 1s linear, stroke .3s;
+}
+
+#timer-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Thin progress bar under topbar */
+.progress-bar-track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 100px;
+  width: 0%;                       /* JS sets the width */
+  transition: width .5s ease;
+}
+
+/* Small score pill */
+.score-pill {
+  align-self: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px 14px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.score-pill span { color: var(--accent); font-weight: 700; }
+
+/* Question card */
+.question-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px 24px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.question-text {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* 2-column grid of answer buttons */
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Each answer option */
+.answer-btn {
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 14px 12px;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+}
+
+.answer-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--accent-glow);
+}
+
+/* Correct answer highlight */
+.answer-btn.correct {
+  border-color: var(--correct);
+  background: rgba(26,158,92,.12);
+  color: var(--correct);
+}
+
+/* Wrong answer highlight */
+.answer-btn.wrong {
+  border-color: var(--wrong);
+  background: rgba(214,48,49,.10);
+  color: var(--wrong);
+}
+
+/* Disabled state (after answering) */
+.answer-btn:disabled { cursor: not-allowed; opacity: .75; }
+
+/* Feedback bar inside the card */
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+  font-weight: 600;
+  animation: fadeSlideUp .3s ease;
+}
+
+.feedback.correct-fb {
+  background: rgba(26,158,92,.12);
+  color: var(--correct);
+}
+
+.feedback.wrong-fb {
+  background: rgba(214,48,49,.10);
+  color: var(--wrong);
+}
+
+#feedback-icon { font-size: 1.2rem; }
+
+
+/* ────────────────────────────────────────────────────────────
+   8. RESULTS SCREEN
+   ──────────────────────────────────────────────────────────── */
+.result-emoji {
+  font-size: 4rem;
+  animation: bounceIn .6s ease;
+}
+
+.result-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-align: center;
+}
+
+.result-subtitle {
+  color: var(--text-muted);
+  font-size: .95rem;
+}
+
+/* Big score number */
+.score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+#final-score {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  animation: countUp .6s ease;
+}
+
+.score-out-of {
+  font-size: 1.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Row of 3 stat boxes */
+.result-stats {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.stat-box {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: var(--shadow);
+}
+
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.result-message {
+  font-size: 1rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-style: italic;
+  max-width: 360px;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   9. SHARED COMPONENTS
+   ──────────────────────────────────────────────────────────── */
+
+/* Primary action button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 20px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px var(--accent-glow);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   10. ANIMATIONS & KEYFRAMES
+   ──────────────────────────────────────────────────────────── */
+
+/* Slide up + fade in — used for screens & feedback */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Bounce in — used for result emoji */
+@keyframes bounceIn {
+  0%   { transform: scale(.3); opacity: 0; }
+  60%  { transform: scale(1.1); }
+  80%  { transform: scale(.95); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Subtle pulse — used for logo badge */
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 8px 20px var(--accent-glow); }
+  50%       { box-shadow: 0 8px 32px rgba(232,80,10,.35); }
+}
+
+/* Placeholder for score count — triggers CSS paint */
+@keyframes countUp {
+  from { opacity: 0; transform: scale(.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Shake animation for wrong answer */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.shake { animation: shake .35s ease; }
+
+
+/* ────────────────────────────────────────────────────────────
+   11. RESPONSIVE / MOBILE STYLES
+   ──────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .brand-name   { font-size: 1.9rem; }
+  .answers-grid { grid-template-columns: 1fr; } /* stack vertically */
+  #final-score  { font-size: 4rem; }
+  .result-stats { gap: 8px; }
+  .stat-num     { font-size: 1.3rem; }
+}
